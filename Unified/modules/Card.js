@@ -1,169 +1,134 @@
-// Unified Game Constants - Merged from all components
-// This file combines faction/deck management + battle system constants
+import { GAME_CONFIG } from './gameConstants.js';
 
-export const GAME_CONFIG = {
-  FACTIONS: {
-    HEARTS: {
-      name: "Hearts",
-      symbol: "♥",
-      color: "#dc143c",
-      spire: "Crimson Spire",
-    },
-    DIAMONDS: {
-      name: "Diamonds",
-      symbol: "♦",
-      color: "#87ceeb",
-      spire: "Golden Spire",
-    },
-    CLUBS: {
-      name: "Clubs",
-      symbol: "♣",
-      color: "#6a0dad",
-      spire: "Shadow Spire",
-    },
-    SPADES: {
-      name: "Spades",
-      symbol: "♠",
-      color: "#ff8c00",
-      spire: "Iron Spire",
-    },
-  },
-
-  COUNCILS: {
-    NORTH: "North Council",
-    SOUTH: "South Council",
-    EAST: "East Council",
-    WEST: "West Council",
-  },
-
-  // Merged RANKS with both weight (for pack rarity) and value (for combat)
-  RANKS: {
-    2: { name: "2", weight: 70, value: 2 },
-    3: { name: "3", weight: 60, value: 3 },
-    4: { name: "4", weight: 50, value: 4 },
-    5: { name: "5", weight: 40, value: 5 },
-    6: { name: "6", weight: 30, value: 6 },
-    7: { name: "7", weight: 30, value: 7 },
-    8: { name: "8", weight: 30, value: 8 },
-    9: { name: "9", weight: 20, value: 9 },
-    10: { name: "10", weight: 20, value: 10 },
-    J: { name: "Jack", weight: 10, value: 11 },
-    Q: { name: "Queen", weight: 10, value: 12 },
-    K: { name: "King", weight: 10, value: 13 },
-    A: { name: "Ace", weight: 5, value: 14 },
-  },
-
-  PROMOTION_LEVELS: {
-    COMMON: { stars: 0, battlesRequired: 0, name: "Common" },
-    ONE_STAR: { stars: 1, battlesRequired: 10, name: "1-Star" },
-    TWO_STAR: { stars: 2, battlesRequired: 20, name: "2-Star" },
-    THREE_STAR: { stars: 3, battlesRequired: 30, name: "3-Star" },
-    FOUR_STAR: { stars: 4, battlesRequired: 40, name: "4-Star" },
-    FIVE_STAR: { stars: 5, battlesRequired: 50, name: "5-Star" },
-    ELITE: { stars: 6, battlesRequired: 60, name: "Elite" },
-  },
-
-  DECK_SIZE: {
-    CARDS_PER_FACTION: 40,
-    TOTAL_CARDS: 160, // 40 cards × 4 factions
-    LEGION_SIZE: 13, // Cards per council
-  },
-};
-
-export const BATTLE_CONFIG = {
-  TOTAL_ROUNDS: 12,
-  ROUNDS_PER_HAND: 4,
-  TOTAL_HANDS: 3,
-  STARTING_HP: 100,
-
-  // Round card distribution (repeats for each hand)
-  CARDS_PER_ROUND: {
-    1: 2,
-    2: 3,
-    3: 1,
-    4: 1, // Hand 1
-    5: 2,
-    6: 3,
-    7: 1,
-    8: 1, // Hand 2
-    9: 2,
-    10: 3,
-    11: 1,
-    12: 1, // Hand 3
-  },
-
-  // Hand multipliers for poker-style scoring
-  HAND_MULTIPLIERS: {
-    "High Card": 1,
-    Pair: 1,
-    "Two Pair": 3,
-    "Three of a Kind": 5,
-    Straight: 8,
-    Flush: 10,
-    "Full House": 14,
-    "Four of a Kind": 20,
-    "Straight Flush": 30,
-    "Royal Flush": 40,
-  },
-
-  // Row modifiers for positioning strategy
-  ROW_MODIFIERS: {
-    front: 1.0,
-    mid: 1.25,
-    back: 1.5,
-  },
-
-  // Combat calculation constants
-  DESTRUCTION_THRESHOLD: 20,
-  DAMAGE_DIVISOR: 6,
-  SHIELD_DIVISOR: 15,
-
-  // Hand hierarchy for destruction rules (0 = weakest, 9 = strongest)
-  HAND_HIERARCHY: {
-    "High Card": 0,
-    Pair: 1,
-    "Two Pair": 2,
-    "Three of a Kind": 3,
-    Straight: 4,
-    Flush: 5,
-    "Full House": 6,
-    "Four of a Kind": 7,
-    "Straight Flush": 8,
-    "Royal Flush": 9,
-  },
-
-  // Destruction rules - which hands can destroy which
-  DESTRUCTION_RULES: {
-    Pair: {
-      canDestroy: ["High Card", "Pair", "Two Pair"],
-    },
-    "Three of a Kind": {
-      canDestroy: [
-        "High Card",
-        "Pair",
-        "Two Pair",
-        "Three of a Kind",
-        "Straight",
-        "Flush",
-        "Full House",
-      ],
-    },
-  },
-};
-
-// Helper exports for backwards compatibility
-export const CARD_RANKS = Object.keys(GAME_CONFIG.RANKS);
-export const FACTION_NAMES = Object.keys(GAME_CONFIG.FACTIONS);
-
-// For battle system - numeric rank values only
-export const RANK_VALUES = Object.fromEntries(
-  Object.entries(GAME_CONFIG.RANKS).map(([key, data]) => [key, data.value])
-);
-
-// For pack opening - weights only
-export const RANK_WEIGHTS = Object.fromEntries(
-  Object.entries(GAME_CONFIG.RANKS).map(([key, data]) => [key, data.weight])
-);
-
-// Legacy export for battle system compatibility
-export const GAME_CONSTANTS = BATTLE_CONFIG;
+export class Card {
+    constructor(faction, rank, council) {
+        this.id = this.generateId();
+        this.faction = faction;
+        this.rank = rank;
+        this.council = council;
+        this.promotionLevel = GAME_CONFIG.PROMOTION_LEVELS.COMMON;
+        this.battlesWon = 0;
+        this.battlesParticipated = 0;
+        this.xp = 0;
+        this.createdAt = new Date();
+    }
+    
+    generateId() {
+        return 'card_' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+    }
+    
+    // Get card display information
+    getDisplayInfo() {
+        const factionInfo = GAME_CONFIG.FACTIONS[this.faction];
+        const rankInfo = GAME_CONFIG.RANKS[this.rank];
+        
+        return {
+            id: this.id,
+            faction: factionInfo.name,
+            factionSymbol: factionInfo.symbol,
+            rank: this.rank,
+            rankName: rankInfo.name,
+            council: this.council,
+            promotionLevel: this.promotionLevel.name,
+            stars: this.promotionLevel.stars,
+            battlesWon: this.battlesWon,
+            battlesParticipated: this.battlesParticipated,
+            xp: this.xp,
+            canPromote: this.canPromote()
+        };
+    }
+    
+    // Check if card can be promoted
+    canPromote() {
+        const nextLevel = this.getNextPromotionLevel();
+        if (!nextLevel) return false;
+        
+        return this.battlesWon >= nextLevel.battlesRequired;
+    }
+    
+    // Get next promotion level
+    getNextPromotionLevel() {
+        const levels = Object.values(GAME_CONFIG.PROMOTION_LEVELS);
+        const currentIndex = levels.findIndex(level => level.stars === this.promotionLevel.stars);
+        
+        if (currentIndex === -1 || currentIndex === levels.length - 1) {
+            return null; // Already at max level or error
+        }
+        
+        return levels[currentIndex + 1];
+    }
+    
+    // Promote the card
+    promote() {
+        if (!this.canPromote()) {
+            throw new Error('Card cannot be promoted yet. Needs more battle victories.');
+        }
+        
+        const nextLevel = this.getNextPromotionLevel();
+        if (nextLevel) {
+            this.promotionLevel = nextLevel;
+            return true;
+        }
+        
+        return false;
+    }
+    
+    // Record battle participation
+    participateInBattle(won = false) {
+        this.battlesParticipated++;
+        if (won) {
+            this.battlesWon++;
+        }
+    }
+    
+    // Get card power/strength (for future battle calculations)
+    getPower() {
+        let basePower = this.getRankValue();
+        let promotionBonus = this.promotionLevel.stars * 2;
+        
+        return basePower + promotionBonus;
+    }
+    
+    // Get numeric value of rank for calculations
+    getRankValue() {
+        const rankValues = {
+            '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10,
+            'J': 11, 'Q': 12, 'K': 13, 'A': 14
+        };
+        
+        return rankValues[this.rank] || 0;
+    }
+    
+    // Serialize card for storage
+    toJSON() {
+        return {
+            id: this.id,
+            faction: this.faction,
+            rank: this.rank,
+            council: this.council,
+            promotionLevel: this.promotionLevel,
+            battlesWon: this.battlesWon,
+            battlesParticipated: this.battlesParticipated,
+            xp: this.xp,
+            createdAt: this.createdAt
+        };
+    }
+    
+    // Create card from stored data
+    static fromJSON(data) {
+        // Validate that the rank exists in GAME_CONFIG.RANKS
+        if (!data.rank || !GAME_CONFIG.RANKS[data.rank]) {
+            throw new Error(`Invalid or missing rank: ${data.rank}`);
+        }
+        
+        const card = new Card(data.faction, data.rank, data.council);
+        card.id = data.id;
+        card.promotionLevel = data.promotionLevel;
+        card.battlesWon = data.battlesWon;
+        card.battlesParticipated = data.battlesParticipated;
+        card.xp = data.xp || 0;
+        card.createdAt = new Date(data.createdAt);
+        
+        return card;
+    }
+}

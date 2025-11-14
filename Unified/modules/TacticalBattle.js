@@ -1,4 +1,4 @@
-import { Card } from "Card.js";
+import { Card } from "./Card.js";
 import { BATTLE_CONFIG } from "./gameConstants.js";
 import { HandEvaluator } from "./HandEvaluator.js";
 import { CombatResolver } from "./CombatResolver.js";

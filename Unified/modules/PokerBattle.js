@@ -1,5 +1,5 @@
-import { GAME_CONFIG, RANK_VALUES } from "gameConstants.js";
-import { Card } from "Card.js";
+import { GAME_CONFIG, RANK_VALUES } from "./gameConstants.js";
+import { Card } from "./Card.js";
 
 /**
  * PokerBattle - Betting-based battle system with poker-style hand evaluation

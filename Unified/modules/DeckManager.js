@@ -1,4 +1,4 @@
-import { Card } from "Card.js";
+import { Card } from "./Card.js";
 import { GAME_CONFIG, CARD_RANKS, FACTION_NAMES } from "./gameConstants.js";
 
 export class DeckManager {
